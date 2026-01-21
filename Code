@@ -1,0 +1,54 @@
+import cv2
+
+# Step 1: Load Image
+image = cv2.imread("input.jpg")
+
+if image is None:
+    print("Error: Image not found")
+    exit()
+
+# Convert to Grayscale
+gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+# Step 2: Create Window
+cv2.namedWindow("Edge Detection")
+
+# Dummy function for trackbar
+def nothing(x):
+    pass
+
+# Step 3: Create Trackbars
+cv2.createTrackbar("Blur", "Edge Detection", 1, 20, nothing)
+cv2.createTrackbar("Threshold1", "Edge Detection", 50, 255, nothing)
+cv2.createTrackbar("Threshold2", "Edge Detection", 150, 255, nothing)
+
+# Step 4: Interactive Loop
+while True:
+    # Get Trackbar Positions
+    blur = cv2.getTrackbarPos("Blur", "Edge Detection")
+    t1 = cv2.getTrackbarPos("Threshold1", "Edge Detection")
+    t2 = cv2.getTrackbarPos("Threshold2", "Edge Detection")
+
+    # Blur value must be odd and >= 1
+    if blur < 1:
+        blur = 1
+    if blur % 2 == 0:
+        blur += 1
+
+    # Apply Gaussian Blur
+    blurred = cv2.GaussianBlur(gray, (blur, blur), 0)
+
+    # Apply Canny Edge Detection
+    edges = cv2.Canny(blurred, t1, t2)
+
+    # Show Results
+    cv2.imshow("Original", image)
+    cv2.imshow("Blurred", blurred)
+    cv2.imshow("Edge Detection", edges)
+
+    # Exit on 'q'
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+# Step 5: Cleanup
+cv2.destroyAllWindows()
